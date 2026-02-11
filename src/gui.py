@@ -12,6 +12,7 @@ from .api import APIClient
 from .app_container import AppContainerManager
 from .operations import download_ipa_task, patch_app_task, import_zip_task, import_folder_task, DownloadCancelled
 from .gui_container_selector import ContainerSelectorWindow
+from .gui_update_assistant import UpdateAssistantWindow
 
 
 # --- UI Constants ---
@@ -31,7 +32,7 @@ class FnMacAssistantApp:
     def __init__(self, root):
         self.root = root
         self.root.title("FnMacAssistant")
-        self.root.minsize(740, 0)
+        self.root.minsize(740, 470)
         self.root.resizable(True, True)
         self.root.tk.call('tk', 'scaling', 2.0)
 
@@ -204,7 +205,7 @@ class FnMacAssistantApp:
 
         # Row 1: Label | Entry | Change | Open
         data_row1 = ttk.Frame(data_frame)
-        data_row1.pack(fill="x", pady=(0, GAP_M))
+        data_row1.pack(fill="x")
 
         ttk.Label(data_row1, text="Current Path:").pack(side="left")
 
@@ -232,9 +233,6 @@ class FnMacAssistantApp:
                 0))
 
         # Additional path info
-        self.path_info_frame = ttk.Frame(data_frame)
-        self.path_info_frame.pack(fill="x", pady=(0, GAP_M))
-
         archive_row = ttk.Frame(data_frame)
         archive_row.pack(fill="x", pady=(GAP_M, 0))
 
@@ -259,6 +257,17 @@ class FnMacAssistantApp:
             command=self.confirm_delete,
             style="Red.TButton").pack(
             side="right")
+
+        update_row = ttk.Frame(data_frame)
+        update_row.pack(fill="x", pady=(GAP_M, 0))
+
+        ttk.Label(update_row, text="Fix Fortnite Updates:").pack(side="left")
+        ttk.Button(
+            update_row,
+            text="Update Assistant...",
+            command=self.open_update_assistant).pack(
+            side="left",
+            padx=(GAP_S, 0))
 
         # --- Status / Settings (unbordered) ---
         # Separator
@@ -372,6 +381,11 @@ class FnMacAssistantApp:
         selector = ContainerSelectorWindow(
             self.root, containers, self.app_manager)
         return selector.show()
+
+    def open_update_assistant(self):
+        update_assistant = UpdateAssistantWindow(
+            self.root, self.get_container_root())
+        return update_assistant.show()
 
     def change_data_folder(self):
         # Do not allow switching if we can't locate the current Game Data
@@ -559,7 +573,7 @@ class FnMacAssistantApp:
     def _update_dropdown(self, values):
         self.ipa_combobox['values'] = values
         if values:
-            self.ipa_combobox.current(0)
+            self.ipa_combobox.current(next((i for i, item in enumerate(values) if 'Tweaked' in item), 0))
         else:
             self.ipa_combobox.set("No files available")
 
